@@ -1,0 +1,43 @@
+package com.project.payflow.service;
+
+import java.time.Instant;
+import java.util.UUID;
+
+
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.project.payflow.domain.entities.User;
+import com.project.payflow.domain.entities.enums.UserRole;
+import com.project.payflow.dto.UserRequest;
+import com.project.payflow.dto.UserResponse;
+import com.project.payflow.exceptions.BusinessException;
+import com.project.payflow.exceptions.ResourceNotFoundException;
+import com.project.payflow.repository.UserRepository;
+
+@Service 
+public class UserService {
+
+    private final UserRepository repository; 
+
+    public UserService(UserRepository repository){
+        this.repository = repository; 
+    }
+
+    @Transactional 
+    public UserResponse create(UserRequest user){ 
+        if(repository.existsByEmail(user.email())){
+            throw new BusinessException("Já existe um usuário com esse email"); 
+        } 
+        User u = new User(null, user.name(), user.email(), user.password(), UserRole.ROLE_USER, Instant.now());        
+        return UserResponse.fromEntity(repository.save(u));
+    }
+
+    @Transactional(readOnly = true)
+    public UserResponse findById(UUID id){
+        User user = repository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Usuario nao encontrado com ID: " + id)); 
+        return UserResponse.fromEntity(user); 
+    }
+    
+}
