@@ -30,8 +30,8 @@ public class OrderService {
     @Transactional 
     public OrderResponse create(OrderRequest order){       
         User user = userRepository.findById(order.user_id()).orElseThrow(() -> new ResourceNotFoundException("Usuário não encontrado com ID: " + order.user_id())); 
-        Order o = new Order(null, user, order.description(), order.amount(), OrderStatus.PENDING, Instant.now(), null, null);
-        return OrderResponse.fromEntity(o); 
+        Order o = new Order(null, user, order.description(), order.amount(), OrderStatus.PENDING, Instant.now(), Instant.now(), null);
+        return OrderResponse.fromEntity(orderRepository.save(o)); 
     }
 
     @Transactional(readOnly = true)

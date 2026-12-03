@@ -38,6 +38,6 @@ public class UserService {
     public UserResponse findById(UUID id){
         User user = repository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Usuario nao encontrado com ID: " + id)); 
         return UserResponse.fromEntity(user); 
-    }
+    }  
     
 }
