@@ -38,6 +38,7 @@ Snippet de código
 .env.*
 application-local.properties
 application-local.yml
+application.properties
 
 ### OS & Logs ###
 .DS_Store

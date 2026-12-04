@@ -3,8 +3,7 @@ package com.project.payflow.service;
 import java.time.Instant;
 import java.util.UUID;
 
-
-
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,9 +19,11 @@ import com.project.payflow.repository.UserRepository;
 public class UserService {
 
     private final UserRepository repository; 
+    private final PasswordEncoder passwordEncoder; 
 
-    public UserService(UserRepository repository){
+    public UserService(UserRepository repository, PasswordEncoder passwordEncoder){
         this.repository = repository; 
+        this.passwordEncoder = passwordEncoder; 
     }
 
     @Transactional 
@@ -30,7 +31,7 @@ public class UserService {
         if(repository.existsByEmail(user.email())){
             throw new BusinessException("Já existe um usuário com esse email"); 
         } 
-        User u = new User(null, user.name(), user.email(), user.password(), UserRole.ROLE_USER, Instant.now());        
+        User u = new User(null, user.name(), user.email(), passwordEncoder.encode(user.password()), UserRole.ROLE_USER, Instant.now());        
         return UserResponse.fromEntity(repository.save(u));
     }
 
