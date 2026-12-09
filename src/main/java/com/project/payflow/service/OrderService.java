@@ -2,6 +2,7 @@ package com.project.payflow.service;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 
 import org.springframework.stereotype.Service;
@@ -12,6 +13,7 @@ import com.project.payflow.domain.entities.User;
 import com.project.payflow.domain.entities.enums.OrderStatus;
 import com.project.payflow.dto.OrderRequest;
 import com.project.payflow.dto.OrderResponse;
+import com.project.payflow.exceptions.BusinessException;
 import com.project.payflow.exceptions.ResourceNotFoundException;
 import com.project.payflow.repository.OrderRepository;
 import com.project.payflow.repository.UserRepository;
@@ -28,9 +30,10 @@ public class OrderService {
     }
 
     @Transactional 
-    public OrderResponse create(OrderRequest order){       
-        User user = userRepository.findById(order.user_id()).orElseThrow(() -> new ResourceNotFoundException("Usuário não encontrado com ID: " + order.user_id())); 
-        Order o = new Order(null, user, order.description(), order.amount(), OrderStatus.PENDING, Instant.now(), Instant.now(), null);
+    public OrderResponse create(OrderRequest order, User authenticadedUser){       
+        if(!Objects.equals(order.user_id(), authenticadedUser.getId()))
+            throw new BusinessException("Ids incompativeis!");         
+        Order o = new Order(null, authenticadedUser, order.description(), order.amount(), OrderStatus.PENDING, Instant.now(), Instant.now(), null);
         return OrderResponse.fromEntity(orderRepository.save(o)); 
     }
 

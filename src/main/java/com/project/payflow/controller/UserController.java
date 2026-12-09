@@ -1,6 +1,8 @@
 package com.project.payflow.controller;
 
+import java.util.List;
 import java.util.UUID;
+
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -32,7 +34,12 @@ public class UserController {
     public ResponseEntity<UserResponse> createUser(@Valid @RequestBody UserRequest user){
         return ResponseEntity.status(HttpStatus.CREATED).body(userService.create(user));
     }
-    
+
+    @GetMapping()
+    public ResponseEntity<List<UserResponse>> getUsers(){
+        return ResponseEntity.ok().body(userService.findAll()); 
+    }    
+
     @GetMapping(value = "/{id}")
     public ResponseEntity<UserResponse> findById(@PathVariable UUID id){
         return ResponseEntity.ok().body(userService.findById(id));

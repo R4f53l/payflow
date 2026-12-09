@@ -1,6 +1,7 @@
 package com.project.payflow.service;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -33,6 +34,12 @@ public class UserService {
         } 
         User u = new User(null, user.name(), user.email(), passwordEncoder.encode(user.password()), UserRole.ROLE_USER, Instant.now());        
         return UserResponse.fromEntity(repository.save(u));
+    }
+
+    @Transactional 
+    public List<UserResponse> findAll(){
+        List<UserResponse> allUsers = repository.findAll().stream().map(UserResponse::fromEntity).toList(); 
+        return allUsers;
     }
 
     @Transactional(readOnly = true)
