@@ -126,9 +126,9 @@ public class Order {
     }
 
     public void markAsPaid(){
-        if(this.status == OrderStatus.PAID){
-            throw new BusinessException("O pedido ja foi pago!"); 
-        }
+        if(this.status == OrderStatus.PAID || this.status != OrderStatus.PROCESSING){
+            throw new BusinessException("Estado invalido"); 
+        }        
         this.status = OrderStatus.PAID; 
         this.updated_at = Instant.now(); 
     }
@@ -142,8 +142,8 @@ public class Order {
     }
 
     public void markAsFailed(){
-        if(this.status == OrderStatus.PAID){
-            throw new BusinessException("O pedido já foi pago"); 
+        if(this.status == OrderStatus.PAID || this.status != OrderStatus.PROCESSING){
+            throw new BusinessException("Estado invalido"); 
         }
         this.status = OrderStatus.FAILED; 
         this.updated_at = Instant.now(); 

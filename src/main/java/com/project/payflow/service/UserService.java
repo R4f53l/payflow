@@ -45,7 +45,7 @@ public class UserService {
 
     @Transactional(readOnly = true)
     public UserResponse findById(UUID id, User user){
-        if(!Objects.equals(id, user.getId())){
+        if(user.getRole() != UserRole.ROLE_ADMIN && !Objects.equals(id, user.getId())){
             throw new ResourceNotFoundException("Sem permissao!"); 
         }
         return UserResponse.fromEntity(user); 
