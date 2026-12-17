@@ -16,7 +16,7 @@ public enum OrderStatus {
         return this.code; 
     }
 
-    public OrderStatus valueOf(int code){
+    public static OrderStatus valueOf(int code){
         for(OrderStatus x: OrderStatus.values()){
             if(x.getCode() == code) return x; 
         }

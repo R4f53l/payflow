@@ -5,6 +5,7 @@ import java.time.Instant;
 import java.util.UUID;
 
 import com.project.payflow.domain.entities.enums.OrderStatus;
+import com.project.payflow.exceptions.BusinessException;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -122,6 +123,30 @@ public class Order {
 
     public void setUpdated_at(Instant updated_at) {
         this.updated_at = updated_at;
+    }
+
+    public void markAsPaid(){
+        if(this.status == OrderStatus.PAID){
+            throw new BusinessException("O pedido ja foi pago!"); 
+        }
+        this.status = OrderStatus.PAID; 
+        this.updated_at = Instant.now(); 
+    }
+
+    public void markAsProcessing(){
+        if(this.status != OrderStatus.PENDING && this.status != OrderStatus.FAILED){
+            throw new BusinessException("Pedido no status " + this.status + "nao pode ser colocado em processamento!"); 
+        }
+        this.status = OrderStatus.PROCESSING; 
+        this.updated_at = Instant.now(); 
+    }
+
+    public void markAsFailed(){
+        if(this.status == OrderStatus.PAID){
+            throw new BusinessException("O pedido já foi pago"); 
+        }
+        this.status = OrderStatus.FAILED; 
+        this.updated_at = Instant.now(); 
     }
 
     @Override

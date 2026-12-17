@@ -38,15 +38,18 @@ public class OrderService {
     }
 
     @Transactional(readOnly = true)
-    public OrderResponse findById(UUID id){
+    public OrderResponse findById(UUID id, User user){
         Order order = orderRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Pedido nao encontrado como o ID" + id)); 
+        if(!Objects.equals(user.getId(), order.getUser().getId())){
+            throw new ResourceNotFoundException("Pedido nao encontrado como o ID" + id); 
+        }
         return OrderResponse.fromEntity(order); 
     }
 
     @Transactional (readOnly = true)
-    public List<OrderResponse> findByUserId(UUID id){
-        if(!userRepository.existsById(id)){
-            throw new ResourceNotFoundException("Usuario nao encontrado com ID " + id); 
+    public List<OrderResponse> findByUserId(UUID id, User user){           
+        if(!Objects.equals(id, user.getId())){
+            throw new ResourceNotFoundException("Usuário sem permissao!"); 
         }
         /*List<Order> l = orderRepository.findByUserId(id); 
         List<OrderResponse> ans = new ArrayList<>(); 

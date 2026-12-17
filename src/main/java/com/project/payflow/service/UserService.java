@@ -2,6 +2,7 @@ package com.project.payflow.service;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -43,8 +44,10 @@ public class UserService {
     }
 
     @Transactional(readOnly = true)
-    public UserResponse findById(UUID id){
-        User user = repository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Usuario nao encontrado com ID: " + id)); 
+    public UserResponse findById(UUID id, User user){
+        if(!Objects.equals(id, user.getId())){
+            throw new ResourceNotFoundException("Sem permissao!"); 
+        }
         return UserResponse.fromEntity(user); 
     }  
     

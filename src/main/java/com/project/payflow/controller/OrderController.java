@@ -39,13 +39,13 @@ public class OrderController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<OrderResponse> findById(@PathVariable UUID id){
-        return ResponseEntity.ok().body(orderService.findById(id)); 
+    public ResponseEntity<OrderResponse> findById(@PathVariable UUID id, @AuthenticationPrincipal User userAuthenticaded){
+        return ResponseEntity.ok().body(orderService.findById(id, userAuthenticaded)); 
     }
 
     @GetMapping("/users/{user_id}")
-    public ResponseEntity<List<OrderResponse>> findByUserId(@PathVariable UUID user_id){
-        return ResponseEntity.ok().body(orderService.findByUserId(user_id)); 
+    public ResponseEntity<List<OrderResponse>> findByUserId(@PathVariable UUID user_id, @AuthenticationPrincipal User userAuthenticaded){
+        return ResponseEntity.ok().body(orderService.findByUserId(user_id, userAuthenticaded)); 
     }
 
 }
