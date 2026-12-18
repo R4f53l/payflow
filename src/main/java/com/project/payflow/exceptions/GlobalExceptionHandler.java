@@ -4,11 +4,19 @@ import java.time.Instant;
 import java.util.HashMap;
 import java.util.Map;
 
+import org.apache.catalina.connector.Response;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.jmx.export.assembler.MethodNameBasedMBeanInfoAssembler;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingRequestHeaderException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -69,4 +77,57 @@ public class GlobalExceptionHandler {
 
     }   
 
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<ErrorResponse> handleJsonValidation(HttpMessageNotReadableException e, HttpServletRequest request){
+        HttpStatus status = HttpStatus.BAD_REQUEST; 
+        ErrorResponse err = new ErrorResponse(Instant.now(),
+         status.value(), "Json Rule Validation", "Json mal formatado", request.getRequestURI(), null); 
+        
+        return ResponseEntity.status(status).body(err); 
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ErrorResponse> handleIdValidation(MethodArgumentTypeMismatchException e, HttpServletRequest request){
+        HttpStatus status = HttpStatus.BAD_REQUEST; 
+        ErrorResponse err = new ErrorResponse(Instant.now(),
+         status.value(), "UUID Rule Validation", "UUID mal formatado", request.getRequestURI(), null); 
+        
+        return ResponseEntity.status(status).body(err); 
+    }
+    
+    @ExceptionHandler(MissingRequestHeaderException.class)
+    public ResponseEntity<ErrorResponse> handleIdempotencyKeyValidation(MissingRequestHeaderException e, HttpServletRequest request){
+        HttpStatus status = HttpStatus.BAD_REQUEST; 
+        ErrorResponse err = new ErrorResponse(Instant.now(),
+         status.value(), "idempotency key Rule Validation", "Idempontency key invalida ou ausente", request.getRequestURI(), null); 
+        
+        return ResponseEntity.status(status).body(err);
+    }
+
+    @ExceptionHandler(AuthenticationException.class)
+    public ResponseEntity<ErrorResponse> handlePasswordValidation(AuthenticationException e, HttpServletRequest request){
+        HttpStatus status = HttpStatus.UNAUTHORIZED; 
+        ErrorResponse err = new ErrorResponse(Instant.now(),
+         status.value(), "Authentication Rule Validation", "Email ou senha inválidos", request.getRequestURI(), null); 
+        
+        return ResponseEntity.status(status).body(err);
+    }
+
+    @ExceptionHandler(OptimisticLockingFailureException.class)
+    public ResponseEntity<ErrorResponse> handleOptimisticLockValidation(OptimisticLockingFailureException e, HttpServletRequest request){
+        HttpStatus status = HttpStatus.CONFLICT; 
+        ErrorResponse err = new ErrorResponse(Instant.now(),
+         status.value(), "Optimistic Lock Rule Validation", "Requisição repetida!", request.getRequestURI(), null); 
+        
+        return ResponseEntity.status(status).body(err);
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ErrorResponse> handleDuplicatedIdempotencyKey(DataIntegrityViolationException e, HttpServletRequest request){
+         HttpStatus status = HttpStatus.CONFLICT; 
+        ErrorResponse err = new ErrorResponse(Instant.now(),
+         status.value(), "Data Integrity Rule Validation", "Conflito com um registro existente", request.getRequestURI(), null); 
+        
+        return ResponseEntity.status(status).body(err);
+    }
 }

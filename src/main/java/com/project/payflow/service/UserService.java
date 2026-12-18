@@ -48,7 +48,8 @@ public class UserService {
         if(user.getRole() != UserRole.ROLE_ADMIN && !Objects.equals(id, user.getId())){
             throw new ResourceNotFoundException("Sem permissao!"); 
         }
-        return UserResponse.fromEntity(user); 
+        User u = repository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Usuário não encontrado")); 
+        return UserResponse.fromEntity(u); 
     }  
     
 }

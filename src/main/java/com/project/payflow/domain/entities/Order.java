@@ -19,6 +19,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 
 @Entity 
 @Table(name = "orders")
@@ -46,6 +47,9 @@ public class Order {
 
     @OneToOne(mappedBy = "order", fetch = FetchType.LAZY)    
     private Receipts receipts; 
+
+    @Version
+    private Long version; //sem set e sem estar no construtor. valor controlado pelo hibernate
 
     public Order(){}
 
@@ -135,7 +139,7 @@ public class Order {
 
     public void markAsProcessing(){
         if(this.status != OrderStatus.PENDING && this.status != OrderStatus.FAILED){
-            throw new BusinessException("Pedido no status " + this.status + "nao pode ser colocado em processamento!"); 
+            throw new BusinessException("Pedido no status " + this.status + " nao pode ser colocado em processamento!"); 
         }
         this.status = OrderStatus.PROCESSING; 
         this.updated_at = Instant.now(); 
