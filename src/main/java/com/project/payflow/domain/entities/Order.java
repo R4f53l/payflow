@@ -17,7 +17,6 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
-import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 
@@ -35,34 +34,32 @@ public class Order {
     
     @Column(name = "description", length = 255, nullable = false)
     private String description;     
-    @Column(name = "amount", nullable = false)
+    @Column(name = "amount", nullable = false, precision = 10, scale = 2)
     private BigDecimal amount; 
     @Enumerated(EnumType.STRING)
     @Column(name = "status", length = 20, nullable = false)
     private OrderStatus status; 
     @Column(name = "created_at", nullable = false, updatable = false)
-    private Instant created_at; 
+    private Instant createdAt; 
     @Column(name = "updated_at", nullable = false)
-    private Instant updated_at;
+    private Instant updatedAt;
 
-    @OneToOne(mappedBy = "order", fetch = FetchType.LAZY)    
-    private Receipts receipts; 
+    
 
     @Version
     private Long version; //sem set e sem estar no construtor. valor controlado pelo hibernate
 
     public Order(){}
 
-    public Order(UUID id, User user, String description, BigDecimal amount, OrderStatus status, Instant created_at,
-            Instant updated_at, Receipts receipts) {
+    public Order(UUID id, User user, String description, BigDecimal amount, OrderStatus status, Instant createdAt,
+            Instant updatedAt) {
         this.id = id;
         this.user = user;
         this.description = description;
         this.amount = amount;
         this.status = status;
-        this.created_at = created_at;
-        this.updated_at = updated_at;
-        this.receipts = receipts; 
+        this.createdAt = createdAt;
+        this.updatedAt = updatedAt;         
     }
         
     public UUID getId() {
@@ -71,15 +68,7 @@ public class Order {
 
     public void setId(UUID id) {
         this.id = id;
-    }
-
-    public Receipts getReceipts() {
-        return receipts;
-    }
-
-    public void setReceipts(Receipts receipts) {
-        this.receipts = receipts;
-    } 
+    }   
 
     public User getUser() {
         return user;
@@ -107,34 +96,30 @@ public class Order {
 
     public OrderStatus getStatus() {
         return status;
+    }    
+
+    public Instant getCreatedAt() {
+        return createdAt;
     }
 
-    public void setStatus(OrderStatus status) {
-        this.status = status;
+    public void setCreatedAt(Instant createdAt) {
+        this.createdAt = createdAt;
     }
 
-    public Instant getCreated_at() {
-        return created_at;
+    public Instant getUpdatedAt() {
+        return updatedAt;
     }
 
-    public void setCreated_at(Instant created_at) {
-        this.created_at = created_at;
-    }
-
-    public Instant getUpdated_at() {
-        return updated_at;
-    }
-
-    public void setUpdated_at(Instant updated_at) {
-        this.updated_at = updated_at;
+    public void setUpdatedAt(Instant updatedAt) {
+        this.updatedAt = updatedAt;
     }
 
     public void markAsPaid(){
-        if(this.status == OrderStatus.PAID || this.status != OrderStatus.PROCESSING){
+        if(this.status != OrderStatus.PROCESSING){
             throw new BusinessException("Estado invalido"); 
         }        
         this.status = OrderStatus.PAID; 
-        this.updated_at = Instant.now(); 
+        this.updatedAt = Instant.now(); 
     }
 
     public void markAsProcessing(){
@@ -142,15 +127,15 @@ public class Order {
             throw new BusinessException("Pedido no status " + this.status + " nao pode ser colocado em processamento!"); 
         }
         this.status = OrderStatus.PROCESSING; 
-        this.updated_at = Instant.now(); 
+        this.updatedAt = Instant.now(); 
     }
 
     public void markAsFailed(){
-        if(this.status == OrderStatus.PAID || this.status != OrderStatus.PROCESSING){
+        if(this.status != OrderStatus.PROCESSING){
             throw new BusinessException("Estado invalido"); 
         }
         this.status = OrderStatus.FAILED; 
-        this.updated_at = Instant.now(); 
+        this.updatedAt = Instant.now(); 
     }
 
     @Override

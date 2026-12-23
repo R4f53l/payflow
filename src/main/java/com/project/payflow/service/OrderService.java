@@ -11,29 +11,26 @@ import org.springframework.transaction.annotation.Transactional;
 import com.project.payflow.domain.entities.Order;
 import com.project.payflow.domain.entities.User;
 import com.project.payflow.domain.entities.enums.OrderStatus;
+import com.project.payflow.domain.entities.enums.UserRole;
 import com.project.payflow.dto.OrderRequest;
 import com.project.payflow.dto.OrderResponse;
-import com.project.payflow.exceptions.BusinessException;
+import com.project.payflow.exceptions.ForbiddenException;
 import com.project.payflow.exceptions.ResourceNotFoundException;
 import com.project.payflow.repository.OrderRepository;
-import com.project.payflow.repository.UserRepository;
+
 
 @Service
 public class OrderService {
 
     private final OrderRepository orderRepository; 
-    private final UserRepository userRepository;
 
-    public OrderService(OrderRepository orderRepository, UserRepository userRepository){
+    public OrderService(OrderRepository orderRepository){
         this.orderRepository = orderRepository;
-        this.userRepository = userRepository; 
     }
 
     @Transactional 
-    public OrderResponse create(OrderRequest order, User authenticadedUser){       
-        if(!Objects.equals(order.user_id(), authenticadedUser.getId()))
-            throw new BusinessException("Ids incompativeis!");         
-        Order o = new Order(null, authenticadedUser, order.description(), order.amount(), OrderStatus.PENDING, Instant.now(), Instant.now(), null);
+    public OrderResponse create(OrderRequest order, User authenticadedUser){                
+        Order o = new Order(null, authenticadedUser, order.description(), order.amount(), OrderStatus.PENDING, Instant.now(), Instant.now());
         return OrderResponse.fromEntity(orderRepository.save(o)); 
     }
 
@@ -47,14 +44,10 @@ public class OrderService {
     }
 
     @Transactional (readOnly = true)
-    public List<OrderResponse> findByUserId(UUID id, User user){           
-        if(!Objects.equals(id, user.getId())){
-            throw new ResourceNotFoundException("Usuário sem permissao!"); 
-        }
-        /*List<Order> l = orderRepository.findByUserId(id); 
-        List<OrderResponse> ans = new ArrayList<>(); 
-        l.forEach(e -> ans.add(OrderResponse.fromEntity(e)));
-        return ans; */
+    public List<OrderResponse> findByUserId(UUID id, User user){   
+        if(user.getRole() != UserRole.ROLE_ADMIN && !Objects.equals(id, user.getId())){
+            throw new ForbiddenException("Sem permissao"); 
+        }        
         return orderRepository.findByUser_Id(id).stream().map(OrderResponse::fromEntity).toList();
     }
 

@@ -22,7 +22,7 @@ import jakarta.validation.Valid;
 
 
 @RestController 
-@RequestMapping("/orders")
+@RequestMapping("/api/orders")
 public class OrderController {
     
     private OrderService orderService; 

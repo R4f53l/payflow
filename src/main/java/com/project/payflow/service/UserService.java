@@ -14,8 +14,10 @@ import com.project.payflow.domain.entities.enums.UserRole;
 import com.project.payflow.dto.UserRequest;
 import com.project.payflow.dto.UserResponse;
 import com.project.payflow.exceptions.BusinessException;
+import com.project.payflow.exceptions.ForbiddenException;
 import com.project.payflow.exceptions.ResourceNotFoundException;
 import com.project.payflow.repository.UserRepository;
+
 
 @Service 
 public class UserService {
@@ -37,7 +39,7 @@ public class UserService {
         return UserResponse.fromEntity(repository.save(u));
     }
 
-    @Transactional 
+    @Transactional(readOnly = true)
     public List<UserResponse> findAll(){
         List<UserResponse> allUsers = repository.findAll().stream().map(UserResponse::fromEntity).toList(); 
         return allUsers;
@@ -46,7 +48,7 @@ public class UserService {
     @Transactional(readOnly = true)
     public UserResponse findById(UUID id, User user){
         if(user.getRole() != UserRole.ROLE_ADMIN && !Objects.equals(id, user.getId())){
-            throw new ResourceNotFoundException("Sem permissao!"); 
+            throw new ForbiddenException("Sem permissao"); 
         }
         User u = repository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Usuário não encontrado")); 
         return UserResponse.fromEntity(u); 

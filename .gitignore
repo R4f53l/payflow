@@ -37,9 +37,10 @@ Snippet de código
 ### Local Secrets & Environment ###
 .env
 .env.*
+!.env.example
 application-local.properties
 application-local.yml
-application.properties
+
 
 ### OS & Logs ###
 .DS_Store

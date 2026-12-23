@@ -13,20 +13,17 @@ public record OrderResponse(
     String description,
     BigDecimal amount,
     OrderStatus status,
-    Instant createdAt,
-    String receiptUrl
+    Instant createdAt    
 ) {
 
     public static OrderResponse fromEntity(Order order){
-        String url = (order.getReceipts() != null) ? order.getReceipts().getFile_url() : null; 
         return new OrderResponse(
             order.getId(),
             order.getUser().getId(), 
             order.getDescription(),
             order.getAmount(),
             order.getStatus(), 
-            order.getCreated_at(),
-            url
+            order.getCreatedAt()          
         ); 
     }
 }

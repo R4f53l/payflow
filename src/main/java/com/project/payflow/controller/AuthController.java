@@ -16,7 +16,7 @@ import com.project.payflow.security.TokenService;
 import jakarta.validation.Valid;
 
 @RestController 
-@RequestMapping("api/auth")
+@RequestMapping("/api/auth")
 public class AuthController {
     private final TokenService tokenService; 
     private final AuthenticationManager authenticationManager; 

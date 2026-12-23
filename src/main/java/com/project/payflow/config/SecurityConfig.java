@@ -37,7 +37,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/api/users").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.GET, "/api/users/{id}").authenticated()
                 .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()           
-                .anyRequest().authenticated()// Temporário até plugarmos o filtro JWT no próximo passo
+                .anyRequest().authenticated()
             )
             .build();
     }

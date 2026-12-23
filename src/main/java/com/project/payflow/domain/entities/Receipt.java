@@ -15,29 +15,29 @@ import jakarta.persistence.Table;
 
 @Entity 
 @Table(name = "receipts")
-public class Receipts {
+public class Receipt {
     @Id 
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;     
     @OneToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "order_id", nullable = false, unique = true)
     private Order order; 
-    @Column(name = "s3_key", nullable = false, length = 250)
-    private String s3_key; 
+    @Column(name = "s3_key", nullable = false, length = 255)
+    private String s3Key; 
     @Column (name = "file_url", nullable = false, length = 500)
-    private String file_url; 
+    private String fileUrl; 
     @Column (name = "generated_at", nullable = false, updatable = false)
-    private Instant generated_at;
+    private Instant generatedAt;
 
-    public Receipts() {
+    public Receipt() {
     }    
 
-    public Receipts(UUID id, Order order, String s3_key, String file_url, Instant generated_at) {
+    public Receipt(UUID id, Order order, String s3Key, String fileUrl, Instant generatedAt) {
         this.id = id;
         this.order = order;
-        this.s3_key = s3_key;
-        this.file_url = file_url;
-        this.generated_at = generated_at;
+        this.s3Key = s3Key;
+        this.fileUrl = fileUrl;
+        this.generatedAt = generatedAt;
     }
 
     public UUID getId() {
@@ -56,28 +56,28 @@ public class Receipts {
         this.order = order;
     }
 
-    public String getS3_key() {
-        return s3_key;
+    public String getS3Key() {
+        return s3Key;
     }
 
-    public void setS3_key(String s3_key) {
-        this.s3_key = s3_key;
+    public void setS3Key(String s3Key) {
+        this.s3Key = s3Key;
     }
 
-    public String getFile_url() {
-        return file_url;
+    public String getFileUrl() {
+        return fileUrl;
     }
 
-    public void setFile_url(String file_url) {
-        this.file_url = file_url;
+    public void setFileUrl(String fileUrl) {
+        this.fileUrl = fileUrl;
     }
 
-    public Instant getGenerated_at() {
-        return generated_at;
+    public Instant getGeneratedAt() {
+        return generatedAt;
     }
 
-    public void setGenerated_at(Instant generated_at) {
-        this.generated_at = generated_at;
+    public void setGeneratedAt(Instant generatedAt) {
+        this.generatedAt = generatedAt;
     }
 
     @Override
@@ -96,7 +96,7 @@ public class Receipts {
             return false;
         if (getClass() != obj.getClass())
             return false;
-        Receipts other = (Receipts) obj;
+        Receipt other = (Receipt) obj;
         if (id == null) {
             if (other.id != null)
                 return false;

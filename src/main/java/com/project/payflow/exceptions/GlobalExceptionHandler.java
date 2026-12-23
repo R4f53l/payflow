@@ -4,13 +4,13 @@ import java.time.Instant;
 import java.util.HashMap;
 import java.util.Map;
 
-import org.apache.catalina.connector.Response;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
-import org.springframework.jmx.export.assembler.MethodNameBasedMBeanInfoAssembler;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingRequestHeaderException;
@@ -23,6 +23,9 @@ import jakarta.servlet.http.HttpServletRequest;
 @RestControllerAdvice 
 public class GlobalExceptionHandler {
     
+    private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);        
+
+    
     @ExceptionHandler(ResourceNotFoundException.class)
     public ResponseEntity<ErrorResponse> handleNotFound(ResourceNotFoundException e, HttpServletRequest request){
         
@@ -31,7 +34,7 @@ public class GlobalExceptionHandler {
         ErrorResponse err = new ErrorResponse(
             Instant.now(), 
             status.value(), 
-            "Ressource not found", 
+            "Resource not found", 
             e.getMessage(),
             request.getRequestURI(), 
             null
@@ -56,7 +59,7 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<ErrorResponse> handleValidantion(MethodArgumentNotValidException e, HttpServletRequest request){
+    public ResponseEntity<ErrorResponse> handleValidation(MethodArgumentNotValidException e, HttpServletRequest request){
         Map<String, String> errors = new HashMap<>(); 
 
         e.getBindingResult().getFieldErrors().forEach(
@@ -69,7 +72,7 @@ public class GlobalExceptionHandler {
             Instant.now(), 
             status.value(), 
             msg, 
-            e.getMessage(), 
+            "Erro de validação nos campos enviados", 
             request.getRequestURI(),
             errors
         ); 
@@ -90,7 +93,7 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> handleIdValidation(MethodArgumentTypeMismatchException e, HttpServletRequest request){
         HttpStatus status = HttpStatus.BAD_REQUEST; 
         ErrorResponse err = new ErrorResponse(Instant.now(),
-         status.value(), "UUID Rule Validation", "UUID mal formatado", request.getRequestURI(), null); 
+         status.value(), "Paramater Rule Validation", "Parametro " + e.getName() + " mal formatado", request.getRequestURI(), null); 
         
         return ResponseEntity.status(status).body(err); 
     }
@@ -99,7 +102,7 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> handleIdempotencyKeyValidation(MissingRequestHeaderException e, HttpServletRequest request){
         HttpStatus status = HttpStatus.BAD_REQUEST; 
         ErrorResponse err = new ErrorResponse(Instant.now(),
-         status.value(), "idempotency key Rule Validation", "Idempontency key invalida ou ausente", request.getRequestURI(), null); 
+         status.value(), "Header Rule Validation", "Header invalido ou ausente: " +  e.getHeaderName(), request.getRequestURI(), null); 
         
         return ResponseEntity.status(status).body(err);
     }
@@ -129,5 +132,22 @@ public class GlobalExceptionHandler {
          status.value(), "Data Integrity Rule Validation", "Conflito com um registro existente", request.getRequestURI(), null); 
         
         return ResponseEntity.status(status).body(err);
+    }
+
+    @ExceptionHandler(ForbiddenException.class)
+    public ResponseEntity<ErrorResponse> handleForbiddenException(ForbiddenException e, HttpServletRequest request){
+        HttpStatus status = HttpStatus.FORBIDDEN; 
+        ErrorResponse err = new ErrorResponse(Instant.now(),
+         status.value(), "Access Rule Validation", e.getMessage(), request.getRequestURI(), null); 
+        return ResponseEntity.status(status).body(err); 
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ErrorResponse> handleException (Exception e, HttpServletRequest request){
+        log.error("Erro interno inesperado {}", request.getRequestURI(), e); 
+        HttpStatus status = HttpStatus.INTERNAL_SERVER_ERROR;
+        ErrorResponse err = new ErrorResponse(Instant.now(),
+         status.value(), "Internal Rule Validation", "Erro interno", request.getRequestURI(), null); 
+        return ResponseEntity.status(status).body(err); 
     }
 }

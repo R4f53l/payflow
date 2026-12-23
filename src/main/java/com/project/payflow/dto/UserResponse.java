@@ -11,7 +11,7 @@ public record UserResponse(
     String name, 
     String email, 
     UserRole role, 
-    Instant created_at
+    Instant createdAt
 ){
     public static UserResponse fromEntity(User user){
         return new UserResponse(
@@ -19,7 +19,7 @@ public record UserResponse(
             user.getName(), 
             user.getEmail(), 
             user.getRole(), 
-            user.getCreated_at()
+            user.getCreatedAt()
         ); 
     }
 }

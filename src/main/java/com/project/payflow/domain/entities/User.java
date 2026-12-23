@@ -28,7 +28,7 @@ public class User implements UserDetails {
     private UUID id; 
     @Column(name = "name", length = 120, nullable = false)
     private String name; 
-    @Column(name = "email", length = 150, nullable = false)
+    @Column(name = "email", length = 150, nullable = false, unique = true)
     private String email; 
     @Column(name = "password", length = 255, nullable = false)
     private String password; 
@@ -36,17 +36,17 @@ public class User implements UserDetails {
     @Column(name = "role", length = 20, nullable = false)
     private UserRole role; 
     @Column(name = "created_at", nullable = false, updatable = false)
-    private Instant created_at;
+    private Instant createdAt;
 
     public User(){}
 
-    public User(UUID id, String name, String email, String password, UserRole role, Instant created_at) {
+    public User(UUID id, String name, String email, String password, UserRole role, Instant createdAt) {
         this.id = id;
         this.name = name;
         this.email = email;
         this.password = password;
         this.role = role; 
-        this.created_at = created_at;
+        this.createdAt = createdAt;
     }
 
 
@@ -91,12 +91,12 @@ public class User implements UserDetails {
         this.role = role; 
     }
 
-    public Instant getCreated_at() {
-        return created_at;
+    public Instant getCreatedAt() {
+        return createdAt;
     }
 
-    public void setCreated_at(Instant created_at) {
-        this.created_at = created_at;
+    public void setCreatedAt(Instant createdAt) {
+        this.createdAt = createdAt;
     }
 
     @Override
