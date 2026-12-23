@@ -39,16 +39,19 @@ public class IdempotencyRecord {
     private Integer responseStatus;
     @Column(name = "response_body", columnDefinition = "TEXT")
     private String responseBody;
-    @Column(name = "created_at", nullable = false)
+    @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
+    @Column(name = "order_id", nullable = false)
+    private UUID orderId; 
 
     public IdempotencyRecord(){}
 
-    public IdempotencyRecord(String idempotencyKey, User user){
+    public IdempotencyRecord(String idempotencyKey, User user, UUID orderID){
         this.idempotencyKey = idempotencyKey;
         this.user = user;
+        this.orderId = orderID; 
         this.status = IdempotencyStatus.PROCESSING;
         this.createdAt = Instant.now();
         this.updatedAt = Instant.now();
@@ -98,6 +101,10 @@ public class IdempotencyRecord {
 
     public Instant getUpdatedAt() {
         return updatedAt;
+    }
+
+    public UUID getOrderId() {
+        return orderId;
     }
 
     

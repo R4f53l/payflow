@@ -142,6 +142,14 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(status).body(err); 
     }
 
+    @ExceptionHandler(ConflictException.class)
+    public ResponseEntity<ErrorResponse> handleConflictException(ConflictException e, HttpServletRequest request){
+        HttpStatus status = HttpStatus.CONFLICT; 
+        ErrorResponse err = new ErrorResponse(Instant.now(),
+         status.value(), "Conflict Rule Validation", e.getMessage(), request.getRequestURI(), null); 
+        return ResponseEntity.status(status).body(err); 
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleException (Exception e, HttpServletRequest request){
         log.error("Erro interno inesperado {}", request.getRequestURI(), e); 
@@ -150,4 +158,7 @@ public class GlobalExceptionHandler {
          status.value(), "Internal Rule Validation", "Erro interno", request.getRequestURI(), null); 
         return ResponseEntity.status(status).body(err); 
     }
+
+    
+
 }
