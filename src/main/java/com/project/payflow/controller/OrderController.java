@@ -16,8 +16,11 @@ import com.project.payflow.domain.entities.User;
 import com.project.payflow.dto.OrderRequest;
 import com.project.payflow.dto.OrderResponse;
 import com.project.payflow.service.OrderService;
+import com.project.payflow.service.PaymentService;
 
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
+
 import jakarta.validation.Valid;
 
 
@@ -25,10 +28,12 @@ import jakarta.validation.Valid;
 @RequestMapping("/api/orders")
 public class OrderController {
     
+    private PaymentService paymentService;
     private OrderService orderService; 
     
-    public OrderController (OrderService orderService){
+    public OrderController (OrderService orderService, PaymentService paymentService){
         this.orderService = orderService; 
+        this.paymentService = paymentService;
     }
 
     @PostMapping()
@@ -46,6 +51,11 @@ public class OrderController {
     @GetMapping("/users/{user_id}")
     public ResponseEntity<List<OrderResponse>> findByUserId(@PathVariable UUID user_id, @AuthenticationPrincipal User userAuthenticaded){
         return ResponseEntity.ok().body(orderService.findByUserId(user_id, userAuthenticaded)); 
+    }
+
+    @PostMapping("/{id}/pay")
+    public ResponseEntity<OrderResponse> pay(@PathVariable UUID id, @AuthenticationPrincipal User userAuthenticaded, @RequestHeader("Idempotency-Key")String idempotencyKey){
+        return ResponseEntity.ok(paymentService.pay(id, userAuthenticaded, idempotencyKey));
     }
 
 }

@@ -15,6 +15,18 @@ services:
       interval: 5s
       timeout: 5s
       retries: 5
+  localstack:
+    image: localstack/localstack:4.0
+    container_name: payflow-localstack
+    ports:
+      - "4566:4566"
+    environment:
+      - SERVICES=s3,sns,sqs
+      - AWS_DEFAULT_REGION=us-east-1
+    volumes:
+      - ./localstack-init:/etc/localstack/init/ready.d
+      - /var/run/docker.sock:/var/run/docker.sock  
+
 
 volumes:
   postgres_data:

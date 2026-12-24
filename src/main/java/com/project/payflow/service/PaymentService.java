@@ -53,7 +53,7 @@ public class PaymentService {
             Optional<IdempotencyRecord> existing = idempotencyRepository.findByIdempotencyKeyAndUserId(idempotencyKey, authenticadedUser.getId()); 
             if(existing.isPresent()){
                 IdempotencyRecord record = existing.get(); 
-                if(!Objects.equals(record.getOrderId(), orderId)){
+                if(!Objects.equals(record.getOrderId(), orderId)){ 
                     throw new BusinessException("Idempotency-Key já utilizada!"); 
                 }
                 if(record.getStatus() == IdempotencyStatus.COMPLETED){  
