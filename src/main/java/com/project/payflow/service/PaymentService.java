@@ -5,7 +5,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 
-
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -16,6 +16,7 @@ import com.project.payflow.domain.entities.Order;
 import com.project.payflow.domain.entities.User;
 import com.project.payflow.domain.entities.enums.IdempotencyStatus;
 import com.project.payflow.dto.OrderResponse;
+import com.project.payflow.events.PaymentApprovedEvent;
 import com.project.payflow.exceptions.BusinessException;
 import com.project.payflow.exceptions.ConflictException;
 import com.project.payflow.exceptions.ResourceNotFoundException;
@@ -28,12 +29,14 @@ public class PaymentService {
     private final IdempotencyRepository idempotencyRepository; 
     private final TransactionTemplate transactionTemplate; 
     private final ObjectMapper objectMapper; 
+    private final ApplicationEventPublisher applicationEventPublisher;
 
-    public PaymentService (OrderRepository orderRepository, IdempotencyRepository idempotencyRepository, TransactionTemplate transactionTemplate, ObjectMapper objectMapper){
+    public PaymentService (OrderRepository orderRepository, IdempotencyRepository idempotencyRepository, TransactionTemplate transactionTemplate, ObjectMapper objectMapper, ApplicationEventPublisher applicationEventPublisher){
         this.orderRepository = orderRepository; 
         this.idempotencyRepository = idempotencyRepository; 
         this.objectMapper = objectMapper; 
         this.transactionTemplate = transactionTemplate;         
+        this.applicationEventPublisher = applicationEventPublisher; 
     }
 
     private record Phase1Result(OrderResponse cachedResponse, UUID recordId){}
@@ -104,6 +107,7 @@ public class PaymentService {
                 OrderResponse orderResponse = OrderResponse.fromEntity(order); 
                 record.markCompleted(200, objectMapper.writeValueAsString(orderResponse));
                 idempotencyRepository.save(record);
+                applicationEventPublisher.publishEvent(new PaymentApprovedEvent(orderId, record.getUser().getId(), order.getDescription(), order.getAmount(), order.getUpdatedAt()));
                 return orderResponse;
             });            
         }
