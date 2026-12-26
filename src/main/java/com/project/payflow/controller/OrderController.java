@@ -15,8 +15,10 @@ import org.springframework.web.bind.annotation.RestController;
 import com.project.payflow.domain.entities.User;
 import com.project.payflow.dto.OrderRequest;
 import com.project.payflow.dto.OrderResponse;
+import com.project.payflow.dto.ReceiptResponse;
 import com.project.payflow.service.OrderService;
 import com.project.payflow.service.PaymentService;
+import com.project.payflow.service.ReceiptService;
 
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
@@ -30,10 +32,12 @@ public class OrderController {
     
     private PaymentService paymentService;
     private OrderService orderService; 
+    private ReceiptService receiptService;
     
-    public OrderController (OrderService orderService, PaymentService paymentService){
+    public OrderController (OrderService orderService, PaymentService paymentService, ReceiptService receiptService){
         this.orderService = orderService; 
         this.paymentService = paymentService;
+        this.receiptService = receiptService; 
     }
 
     @PostMapping()
@@ -58,4 +62,8 @@ public class OrderController {
         return ResponseEntity.ok(paymentService.pay(id, userAuthenticaded, idempotencyKey));
     }
 
+    @GetMapping("/{id}/receipt")
+    public ResponseEntity<ReceiptResponse> findReceipt(@PathVariable UUID id, @AuthenticationPrincipal User userAuthenticaded){
+        return ResponseEntity.ok(receiptService.findByOrderId(id, userAuthenticaded)); 
+    }
 }
