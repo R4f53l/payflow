@@ -2,6 +2,7 @@ package com.project.payflow.config;
 
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;
+import io.swagger.v3.oas.models.info.Info;
 import io.swagger.v3.oas.models.security.SecurityRequirement;
 import io.swagger.v3.oas.models.security.SecurityScheme;
 import org.springframework.context.annotation.Bean;
@@ -13,6 +14,7 @@ public class OpenApiConfig {
     @Bean
     public OpenAPI customOpenAPI() {
         final String securitySchemeName = "bearerAuth";
+        
         return new OpenAPI()
             .addSecurityItem(new SecurityRequirement().addList(securitySchemeName))
             .components(new Components()
@@ -20,8 +22,14 @@ public class OpenApiConfig {
                     .name(securitySchemeName)
                     .type(SecurityScheme.Type.HTTP)
                     .scheme("bearer")
-                    .bearerFormat("JWT")
+                    .bearerFormat("JWT")                
+                    
                 )
-            );
+            ).info(new Info()
+            .title("PayFlow API")
+            .version("1.0.0")
+            .description("API REST de processamento de pagamentos com segurança JWT, idempotência, lock otimista e geração assíncrona de comprovantes (SNS/SQS/S3)."));
     }
+
+    
 }
