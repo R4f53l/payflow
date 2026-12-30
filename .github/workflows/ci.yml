@@ -3,7 +3,7 @@ name: PayFlow CI
 on: 
   push: 
     branches: [main]
-  pullrequest:
+  pull_request:
     branches: [main]
 
 jobs: 
@@ -18,7 +18,7 @@ jobs:
         uses: actions/setup-java@v4
         with: 
           distribution: temurin
-          version: 17
+          java-version: 17
           cache: maven 
       
       - name: Garantir permissão de execução no Maven Wrapper
