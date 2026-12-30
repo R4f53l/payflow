@@ -1,0 +1,28 @@
+name: PayFlow CI
+
+on: 
+  push: 
+    branches: [main]
+  pullrequest:
+    branches: [main]
+
+jobs: 
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps: 
+      - name: Checkout do repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Java 17 com chave Maven
+        uses: actions/setup-java@v4
+        with: 
+          distribution: temurin
+          version: 17
+          cache: maven 
+      
+      - name: Garantir permissão de execução no Maven Wrapper
+        run: chmod +x mvnw
+        
+      - name: Compilar, rodar testes (unitários + integração) e empacotar JAR
+        run: ./mvnw -B verify
